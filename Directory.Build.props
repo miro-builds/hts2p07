@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>hts2p07</Product>
+    <Authors>Mirobuilds</Authors>
+    <Company>Mirobuilds</Company>
+    <Copyright>Copyright (C) 2026 Mirobuilds. Licensed under the GNU GPL v3.0.</Copyright>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <!-- The version the user sees is the plain version number, without a source revision suffix. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>
