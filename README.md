@@ -52,8 +52,6 @@ the bench with an unconverted image: switch buffer read as `0xFF`, HTS switch by
 - Rebuilds the switch and port A bytes that the HTS program expects, from the real P07 inputs.
 - Makes the starter pin an input again and moves the crank phase output to the 82C55 pin Honda
   uses on the P07.
-- Removes the automatic transmission link (the EG4 is manual only) and sets the unused outputs
-  at rest.
 - Reads D10 (ELD) from ADC channel 5, where the P07 / P1G boards wire it. Without this, D10 reads
   0 V on these boards, so a flex fuel, O2 or knock input on D10 sees nothing.
 
@@ -65,9 +63,8 @@ Details: [docs/how-it-works.md](docs/how-it-works.md).
 ## External wideband on D12, not D14
 
 On the P07, pin D14 is the pump line of the stock LAF sensor, driven by the second CPU. It does
-not reach the 66207, so HTS cannot read it. Wire the controller's 0-5 V analog output to **D12**,
-its analog ground to **D21 or D22** (ECU sensor grounds), and select
-**Close Loop > O2 Input > EGR (d12)** in HTS 2.22. hts2p07 warns when O2 Input is set to anything else.
+not reach the 66207, so HTS cannot read it. Wire the controller's 0-5 V analog output to **D12** and
+its analog ground to **D21 or D22** (ECU sensor grounds) in HTS 2.22. hts2p07 warns when O2 Input is set to anything else.
 
 ## Setup guide
 
@@ -115,7 +112,7 @@ checks on real ROMs (none are in this repository) are described in
 
 - The PGMFI community, for twenty years of P07 reports and chipping notes (thread
   "In search of a fully tunable P07").
-- bmgjet, author of HTS: his annotated source of baserom v1.15
+- bmgjet (Mark): his annotated source of baserom v1.15
   ([`HTS115.asm`](https://github.com/bmgjet/ORSS/blob/main/roms/HTS115.asm)) and his 66207 simulator
   [ORSS](https://github.com/bmgjet/ORSS) (Oki Rom Sim Studio) were used to study the baserom and to simulate the patch
   before the bench tests. Neither is included in this repository.
