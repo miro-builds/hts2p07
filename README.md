@@ -108,6 +108,12 @@ release zip. The tests build their own synthetic ROMs: no HTS or Honda image is 
 checks on real ROMs (none are in this repository) are described in
 [tests/Hts2p07.Tests/RealImageTests.cs](tests/Hts2p07.Tests/RealImageTests.cs).
 
+## Contributing
+
+Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; it has a
+section for AI agents and the people who use them ([AGENTS.md](AGENTS.md) is the short version
+for the agents).
+
 ## Credits
 
 - The PGMFI community, for twenty years of P07 reports and chipping notes (thread
