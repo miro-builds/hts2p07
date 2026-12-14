@@ -11,8 +11,9 @@ save, upload to a CobraRTP, tune live with the engine running.
 
 ## Use
 
-1. Download `hts2p07-<version>-win-x64.zip` from the [Releases](https://github.com/miro-builds/hts2p07/releases),
-   unzip it anywhere. Nothing to install.
+1. Download `hts2p07.exe` from the [Releases](https://github.com/miro-builds/hts2p07/releases): it is
+   the whole program, one file, nothing to install. (`hts2p07-<version>-win-x64.zip` holds the same
+   exe with this README, the licence and the notices.)
 2. Start `hts2p07.exe` and drop your `.bin` on the window (or click **Choose a file**, or drop the
    `.bin` on `hts2p07.exe` itself).
 3. Click **Convert for P07 / P1G**.
