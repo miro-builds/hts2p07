@@ -24,11 +24,9 @@ As for a P28, plus the points the PGMFI community found on the P07:
 ## 3. Prepare the tune in HTS 2.22
 
 - Basemap created from **baserom v1.15** ("Honda Tuning Suite Main Baserom"), P28 base.
-- Automatic transmission: disabled.
 - O2 heater: disabled. The wideband controller heats its own sensor.
 - Do not set any output list (General Purpose Output, Fan Control...) to the O2 Heater output
   (A6): on a P07 / P1G the HTS program does not drive that pin.
-- Closed loop: disabled to begin with (see step 6).
 - Save the `.bin`.
 
 ## 4. Convert with hts2p07
@@ -56,10 +54,8 @@ output would be tied to that circuit.
 
 ## 6. Set HTS up for the wideband
 
-- **Close Loop > O2 Input > EGR (d12)**. This choice is built into HTS.
+- **O2 Input > EGR (d12)**. This choice is built into HTS.
 - Set the voltage-to-AFR conversion to the controller's output scale.
-- Closed loop: wideband mode only, with a target voltage that matches the controller's scale.
-  It has not been validated on the P07 yet: enable it after the first runs.
 
 ## 7. Load the image, ignition off
 

@@ -23,7 +23,7 @@ public class WindowTests
             vm.Load(input);
             Assert.Equal(ViewState.Ready, vm.State);
             Assert.Equal("Ready to convert", vm.StatusTitle);
-            Assert.Contains(vm.Warnings, w => w.StartsWith("Close Loop > O2 Input is O2 (d14)", StringComparison.Ordinal));
+            Assert.Contains(vm.Warnings, w => w.StartsWith("O2 Input is O2 (d14)", StringComparison.Ordinal));
             Assert.True(vm.ConvertCommand.CanExecute(null));
 
             await vm.ConvertAsync();

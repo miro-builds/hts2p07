@@ -16,9 +16,8 @@ internal static class SyntheticRom
         Convert.FromHexString("00CA03B53281A2E0").CopyTo(rom, P07Converter.IdentityAddress);
         rom[0x187A] = 0x14; rom[0x187B] = 0x5F;
         rom[P07Converter.CalO2Input] = o2Input;
-        rom[0x61F3] = 0x00;   // AutoA
 
-        // The original bytes of every place of layout v3 (the A/T-only path holds layout v2's place at 0x27F7).
+        // The original bytes of every place of layout v3 (the path at 0x27F1 holds layout v2's place at 0x27F7).
         foreach (var site in P07Converter.Plan(new P07Profile(), out _, out _))
             site.Original.CopyTo(rom, site.Address);
         return rom;

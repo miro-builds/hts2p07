@@ -18,7 +18,6 @@ builds the switch byte for the Honda diagnostic tool gives the bit-for-bit wirin
 | Input "210.3" | 82C55 port A bit 3, inverted | 82C55 port A bit 2, inverted |
 | Service check (SCS) | 82C55 port A bit 7 | 82C55 port A bit 7 (same) |
 | Crank phase (output) | P4.0 as an output | 82C55 PC7 (same two places in the code) |
-| A/T link | port A bits 0-1 in, PC7 / PC3 out | absent |
 
 The P07 code never reads 0x4700, and nothing answers at that address on the P07 board: the
 floating bus reads `0xFF`. HTS turns it into RAM `0x211 = 0xE5`, i.e. starter and A/C request
@@ -72,12 +71,12 @@ earlier layout left is upgraded; any other content aborts the conversion.
 | 0x22DB, 0x262E, 0x293A | `620047F2` | `32984800` | `CAL 4898h; NOP`: rebuilt 0x4700 byte |
 | 0x2921, 0x4BEA, 0x224D | `62000FF2` | `32AC4800` | `CAL 48ACh; NOP`: rebuilt port A |
 
-Layout v2 also replaced the port A bit 2 read of the A/T-only path (0x27F7, `62000FC22A` ->
-`9500000000`). Layout v3 cuts that whole path instead (see D10 below).
+Layout v2 also replaced a port A bit 2 read at 0x27F7 (`62000FC22A` -> `9500000000`), in a path
+the EG4 does not use. Layout v3 cuts that whole path instead (see D10 below).
 
-### A/T link and routines
+### Routines
 
-The A/T link block `0x4895-0x48C0` is useless on the P07. It becomes `J 48C1h` (the port C
+The block `0x4895-0x48C0` of the HTS program is useless on the P07. It becomes `J 48C1h` (the port C
 refresh that follows is kept) followed by the two routines:
 
 ```
@@ -131,10 +130,10 @@ ELD, knock input D10, the ELD of the datalog and Honda's own ELD) reads 0x3D2.
 |---|---|---|---|
 | 0x0AEE | `F563` | `F56B` | once a revolution: `LB A, ADCR5H` instead of `ADCR1H` |
 | 0x4CC0 | `F563D0D203F561D0CA03` | `32F32700000000000000` | scan: `CAL 27F3h`, 7 NOPs |
-| 0x27F1-0x2815 | A/T-only path | `CB23` + routine + 0xFF | `SJ 2816h`, routine at 0x27F3 |
+| 0x27F1-0x2815 | a path the EG4 does not use | `CB23` + routine + 0xFF | `SJ 2816h`, routine at 0x27F3 |
 
 ```
-27F1  SJ 2816h            ; the A/T-only path is cut
+27F1  SJ 2816h            ; the unused path is cut
 27F3  CMP A, #0000h       ; A = X1 = the multiplexer input
       JEQ 27FCh
       LB A, ADCR1H        ; inputs 1-7: multiplexer 1, as before
@@ -147,7 +146,7 @@ ELD, knock input D10, the ELD of the datalog and Honda's own ELD) reads 0x3D2.
 ```
 
 Checked in the ORSS simulator, then on a bench P07: D10 is read. An image of layout v2
-(an earlier private build) is recognised (the A/T-only path with its 0x27F7 place) and gets the D10 places: the
+(an earlier private build) is recognised (the path still there, with its 0x27F7 place) and gets the D10 places: the
 result is the same image as a direct conversion.
 
 ### O2 heater code and pin A6
@@ -186,8 +185,8 @@ and the report say so.
 
 ## Wideband input
 
-Baserom v1.15 already lets the closed loop read one of four analog sources (calibration byte
-0x5FDE, Close Loop > O2 Input; the selector is annotated in bmgjet's [`HTS115.asm`](https://github.com/bmgjet/ORSS/blob/main/roms/HTS115.asm)):
+Baserom v1.15 already reads its O2 signal from one of four analog sources (calibration byte
+0x5FDE, O2 Input in HTS 2.22; the selector is annotated in bmgjet's [`HTS115.asm`](https://github.com/bmgjet/ORSS/blob/main/roms/HTS115.asm)):
 
 | Value | HTS label | RAM read | Source on the 66207 |
 |---|---|---|---|

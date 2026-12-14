@@ -92,7 +92,7 @@ HTS 2.22 basemap on baserom v1.15, live tuning through a CobraRTP:
   stock LAF sensor, run by the second CPU. hts2p07 leaves the O2 heater code as it is; do not count
   on A6 as an output in HTS 2.22.
 - Not tested yet: a road test (including the real starter signal), two inputs the bench simulator
-  does not provide, closed-loop wideband on D12, P1G boards, and 66207 masks other than 252 and 316.
+  does not provide, P1G boards, and 66207 masks other than 252 and 316.
 
 ## Building from source
 

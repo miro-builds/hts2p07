@@ -4,7 +4,7 @@ public class ConverterTests
 {
     /// <summary>
     /// The bytes layout v3 leaves at its places, written out here as an independent reference: the switches, the crank
-    /// phase, the A/T link and the 82C55 outputs of layout v2 (bench-tested on a P07-G02), then the three
+    /// phase, the routines and the 82C55 outputs of layout v2 (bench-tested on a P07-G02), then the three
     /// places of D10. The O2 heater code is checked at the baserom's bytes.
     /// </summary>
     private static readonly (int Address, string Bytes)[] Reference =
@@ -196,7 +196,7 @@ public class ConverterTests
         Assert.False(result.O2InputIsEgrD12);
         Assert.Contains(result.Notes, n => n.Kind == NoteKind.Warning && n.Text.Contains("O2 (d14)"));
         Assert.DoesNotContain(P07Converter.Convert(SyntheticRom.Create()).Notes,
-            n => n.Kind == NoteKind.Warning && n.Text.StartsWith("Close Loop", StringComparison.Ordinal));
+            n => n.Kind == NoteKind.Warning && n.Text.StartsWith("O2 Input is", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -61,7 +61,7 @@ public sealed record BaseInfo(string Name, bool AlternateBuild);
 /// into a ROM for the P07 / P1G lean-burn boards, still a baserom v1.15 ROM that HTS 2.22 opens and tunes as usual.
 /// Older baseroms (v1.10 legacy, eCtune v1.00 / v1.01) are refused.
 ///
-/// <para>Layout v3 = layout v2 (the switches, the crank phase, the A/T link and the 82C55 outputs; bench-tested on a
+/// <para>Layout v3 = layout v2 (the switches, the crank phase, the routines and the 82C55 outputs; bench-tested on a
 /// P07-G02) + D10 (ELD) on ADC channel 5, the same bytes as the last private builds. The O2 heater code of the
 /// baserom is left as it is: layout v4 changed it to take the pin A6 over, and on a bench P07 neither that change nor
 /// the opposite one made any difference to A6, so A6 is not driven by the code HTS runs. An image of layout v4,
@@ -69,13 +69,13 @@ public sealed record BaseInfo(string Name, bool AlternateBuild);
 ///
 /// <para>Every changed byte lies in 0x0000-0x4FFF, i.e. in the 4 KB blocks 0-4 of a ROM emulator, which hold no HTS
 /// calibration (it starts at 0x5F55). A live edit only rewrites calibration blocks, so it can never remove the patch.
-/// The two switch routines live in the A/T link code at 0x4895-0x48C0, which the P07 cannot use (no A/T unit): it
-/// becomes <c>J 48C1h</c> (the port C refresh is kept) + routines. The D10 scan routine lives in the A/T-only path at
-/// 0x27F1, cut with <c>SJ 2816h</c>.</para>
+/// The two switch routines live in the HTS code at 0x4895-0x48C0, which is useless on the P07: it becomes
+/// <c>J 48C1h</c> (the port C refresh is kept) + routines. The D10 scan routine lives in the path at 0x27F1, which
+/// the EG4 does not use, cut with <c>SJ 2816h</c>.</para>
 ///
 /// <para>Every site is checked against its exact original bytes first. A site already holding the new bytes is
 /// "already applied"; one holding the bytes of an earlier hts2p07 layout is "upgraded" (layout v1: routines at 0x5017 /
-/// 0x5F23, whose areas go back to 0xFF; layout v2: the A/T-only path still there with its port A read replaced, which
+/// 0x5F23, whose areas go back to 0xFF; layout v2: the path at 0x27F1 still there with its port A read replaced, which
 /// gets the D10 cut; layout v4: the heater places, put back as the baserom has them). Anything else at a site aborts the whole
 /// conversion and nothing is written.</para>
 /// </summary>
@@ -86,18 +86,18 @@ public static class P07Converter
     /// <summary>The highest address the patch may write, plus one: the 4 KB blocks 0 to 4.</summary>
     public const int PatchLimit = 0x5000;
 
-    /// <summary>A/T link block of HTS (0x4895 up to, not including, the port C refresh at 0x48C1).</summary>
+    /// <summary>HTS block useless on the P07 (0x4895 up to, not including, the port C refresh at 0x48C1).</summary>
     public const int AtBlockStart = 0x4895, AtBlockEnd = 0x48C1;
     public const int Buffer4700RoutineAddress = AtBlockStart + 3;
     private const string AtBlockOriginal =
         "62000FF2" + "63B4AAC7" + "63B4AAC7" + "F5A2CE06" + "F9B4AA10" + "D5EC" + "F5A2" + "C601" + "CE04" +
         "E5EA" + "D4A8" + "E4A8" + "63" + "C5223F" + "63" + "C5223B" + "D4A8";
 
-    /// <summary>A/T-only path (0x27F1 up to, not including, 0x2816), cut for the D10 scan routine.</summary>
+    /// <summary>Path the EG4 does not use (0x27F1 up to, not including, 0x2816), cut for the D10 scan routine.</summary>
     public const int AtPathStart = 0x27F1, AtPathEnd = 0x2816, D10ScanRoutineAddress = AtPathStart + 2;
     private const string AtPathOriginal = "DE2722EF141F62000FC22AC4320EC4323EC903A2F080CD10C5C5C00DC803EF3307C4FC980A";
 
-    /// <summary>Layout v2's site inside the A/T-only path (port A bit 2 read replaced by a constant).</summary>
+    /// <summary>Layout v2's site inside that path (port A bit 2 read replaced by a constant).</summary>
     private const int AtPathPa2Site = 0x27F7;
 
     /// <summary>Drive of the O2 heater output bit (P1.2, copied to the 82C55 PC2), 0x0FEA-0x1000: the part for an output
@@ -125,9 +125,9 @@ public static class P07Converter
     private const string IdentityBytes = "00CA03B53281A2E0";
 
     // Calibration bytes, read only for the report and the notes.
-    private const int CalCloseloopO2 = 0x6111, CalVtecEnable = 0x61F2, CalAutoA = 0x61F3, CalO2Heater = 0x61F4;
+    private const int CalVtecEnable = 0x61F2, CalO2Heater = 0x61F4;
 
-    /// <summary>Close Loop > O2 Input: 0 = ELD (d10), 1 = EGR (d12), 2 = B6, 3 = O2 (d14).</summary>
+    /// <summary>O2 Input: 0 = ELD (d10), 1 = EGR (d12), 2 = B6, 3 = O2 (d14).</summary>
     public const int CalO2Input = 0x5FDE;
     public const byte O2InputEgrD12 = 1;
     private static readonly string[] O2InputNames = ["ELD (d10)", "EGR (d12)", "B6", "O2 (d14)"];
@@ -225,7 +225,7 @@ public static class P07Converter
 
     /// <summary>The calibration values the report shows (read only).</summary>
     public static string CalibrationLine(byte[] rom) =>
-        $"AutoA 0x61F3 = 0x{rom[CalAutoA]:X2}, CloseloopO2 0x6111 = 0x{rom[CalCloseloopO2]:X2}, O2Heater 0x61F4 = 0x{rom[CalO2Heater]:X2}, " +
+        $"O2Heater 0x61F4 = 0x{rom[CalO2Heater]:X2}, " +
         $"VtecEnable 0x61F2 = 0x{rom[CalVtecEnable]:X2}, O2Input 0x5FDE = 0x{rom[CalO2Input]:X2} ({O2InputName(rom[CalO2Input])})";
 
     /// <summary>Every place of the patch for a profile, with its original bytes, its new bytes and the bytes earlier
@@ -272,9 +272,9 @@ public static class P07Converter
             Add("inputs", 0x2921, "62000FF2", cPortA, "Rebuilt port A, periodic read (-> RAM 0x210)", aPortA, lPortA);
             Add("inputs", 0x4BEA, "62000FF2", cPortA, "Rebuilt port A at the 82C55 refresh (-> RAM 0x210)", aPortA, lPortA);
             Add("inputs", 0x224D, "62000FF2", cPortA, "Rebuilt port A for the O2 heater check", aPortA, lPortA);
-            // With D10, the whole A/T-only path is cut (d10 group), which removes this read too.
+            // With D10, the whole path at 0x27F1 is cut (d10 group), which removes this read too.
             if (!profile.D10)
-                Add("inputs", AtPathPa2Site, "62000FC22A", [atPa2, 0, 0, 0, 0], "Port A bit 2 (A/T-only path): fixed idle value",
+                Add("inputs", AtPathPa2Site, "62000FC22A", [atPa2, 0, 0, 0, 0], "Port A bit 2 (path at 0x27F1, unused on the EG4): fixed idle value",
                     [atPa2 == 0x85 ? "SC" : "RC", "NOP", "NOP", "NOP", "NOP"]);
         }
         if (profile.AtLink)
@@ -282,7 +282,7 @@ public static class P07Converter
             var block = new byte[AtBlockEnd - AtBlockStart];
             block[0] = 0x03; block[1] = AtBlockEnd & 0xFF; block[2] = AtBlockEnd >> 8;   // J 48C1h
             var asm = new List<string> { $"J label_{AtBlockEnd:x4}" };
-            var what = "A/T link removed (jump to the port C refresh)";
+            var what = "Block 0x4895-0x48C0 skipped (jump to the port C refresh)";
             if (profile.Inputs)
             {
                 r4700.Code.CopyTo(block, 3);
@@ -292,7 +292,7 @@ public static class P07Converter
                 what += $" + routines: rebuilt 0x4700 byte ({string.Join(" ", profile.Buffer4700)}) at 0x{Buffer4700RoutineAddress:X4}, " +
                         $"rebuilt port A ({string.Join(" ", profile.PortA)}) at 0x{portARoutineAddress:X4}";
             }
-            Add("A/T link", AtBlockStart, AtBlockOriginal, block, what, asm.ToArray(), [.. V1AtBlocks()]);
+            Add("routines", AtBlockStart, AtBlockOriginal, block, what, asm.ToArray(), [.. V1AtBlocks()]);
         }
         if (profile.Outputs)
         {
@@ -312,7 +312,7 @@ public static class P07Converter
             byte[] scan = Hex("C60000C904F563CB02F56BD0D203F561D0CA0301");
             byte[] cutPath = [0xCB, (byte)(AtPathEnd - AtPathStart - 2), .. scan, .. Ff(AtPathEnd - AtPathStart - 2 - scan.Length)];
             Add("d10", AtPathStart, AtPathOriginal, cutPath,
-                $"A/T-only path cut (SJ {AtPathEnd:X4}h) + scan routine at 0x{D10ScanRoutineAddress:X4}: " +
+                $"Unused path 0x27F1-0x2815 cut (SJ {AtPathEnd:X4}h) + scan routine at 0x{D10ScanRoutineAddress:X4}: " +
                 "input 0 of multiplexer 1 (D10) read from ADCR5H, the others from ADCR1H",
                 [$"SJ label_{AtPathEnd:x4}", "CMP A, #00000h", $"JEQ label_{D10ScanRoutineAddress + 9:x4}", "LB A, ADCR1H",
                  $"SJ label_{D10ScanRoutineAddress + 11:x4}", "LB A, ADCR5H", "STB A, 003d2h[X1]", "LB A, ADCR0H", "STB A, 003cah[X1]", "RT"],
@@ -354,15 +354,13 @@ public static class P07Converter
         void Warn(string text) => notes.Add(new Note(NoteKind.Warning, text));
 
         if (rom[CalO2Input] != O2InputEgrD12)
-            Warn($"Close Loop > O2 Input is {O2InputName(rom[CalO2Input])}. On a P07 / P1G only EGR (d12) can read a wideband " +
+            Warn($"O2 Input is {O2InputName(rom[CalO2Input])}. On a P07 / P1G only EGR (d12) can read a wideband " +
                  "controller (D14 is the pump line of the stock LAF sensor and never reaches the main CPU). Set O2 Input to " +
-                 "EGR (d12) in HTS 2.22 before you use closed loop or the wideband display.");
-        if (rom[CalAutoA] != 0)
-            Warn("AutoA is not zero (automatic transmission): the conversion removes the A/T link, so this setting cannot work on a P07 / P1G.");
+                 "EGR (d12) in HTS 2.22 before you use the wideband.");
         foreach (var addr in foreignAreas)
             Warn($"0x{addr:X4}-0x{addr + V1FreeBlockLength - 1:X4}: this free area of the baserom holds code that hts2p07 did not " +
                  "write (another modification of the baserom). It was left untouched; check that this code does not depend on the " +
-                 "places hts2p07 changes (switch reads, port A reads, P4.0, the A/T link block 0x4895-0x48C0, the A/T-only path 0x27F1-0x2815).");
+                 "places hts2p07 changes (switch reads, port A reads, P4.0, the blocks 0x4895-0x48C0 and 0x27F1-0x2815).");
 
         switch (earlier)
         {
@@ -380,7 +378,7 @@ public static class P07Converter
         }
 
         Info("External wideband: controller 0-5 V output to D12, its analog ground to D21 or D22, and in HTS 2.22 " +
-             "Close Loop > O2 Input = EGR (d12). Nothing on D14.");
+             "O2 Input = EGR (d12). Nothing on D14.");
         Info("A6 (O2 heater pin): on a bench P07 the code HTS runs made no difference to this pin, which is most likely the " +
              "heater of the stock LAF sensor, run by the board's second CPU. hts2p07 leaves the O2 heater code as the baserom " +
              "has it; an output list set to the O2 Heater output (A6) in HTS 2.22 is not expected to work on a P07 / P1G.");
@@ -392,7 +390,7 @@ public static class P07Converter
         return notes;
     }
 
-    /// <summary>The A/T block as the v1 layout left it: RX constant (LB A,#00h or #0FFh), TX to
+    /// <summary>The block at 0x4895 as the v1 layout left it: RX constant (LB A,#00h or #0FFh), TX to
     /// PC7 and PC3 replaced by NOPs.</summary>
     private static IReadOnlyList<byte[]> V1AtBlocks()
     {
@@ -408,7 +406,7 @@ public static class P07Converter
         return list;
     }
 
-    /// <summary>The A/T-only path as layout v2 left it: the port A read at 0x27F7
+    /// <summary>The path at 0x27F1 as layout v2 left it: the port A read at 0x27F7
     /// replaced by RC or SC and four NOPs.</summary>
     private static IEnumerable<byte[]> Layout2AtPaths()
     {

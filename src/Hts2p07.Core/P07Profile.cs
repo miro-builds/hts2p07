@@ -18,7 +18,7 @@ public sealed class P07Profile
     /// bit3 input "210.3" (PA2 on the P07), bits 4/2/1/0 idle.</summary>
     public string[] PortA { get; init; } = ["PA7", "P1.2", "PA5", "1", "PA2", "0", "0", "0"];
 
-    /// <summary>Carry value read for port A bit 2 on the A/T-only path (0x27F7). Used only with <see cref="D10"/> off:
+    /// <summary>Carry value read for port A bit 2 on the path at 0x27F1 (0x27F7). Used only with <see cref="D10"/> off:
     /// the D10 group cuts the whole path.</summary>
     public string AtPathPa2 { get; init; } = "0";
 
@@ -32,7 +32,7 @@ public sealed class P07Profile
     /// <summary>P4.0 is an input again (the starter), and the crank phase bit moves to PC7.</summary>
     public bool Phase { get; init; } = true;
 
-    /// <summary>The automatic transmission link is removed (its block holds the two switch routines).</summary>
+    /// <summary>The HTS block at 0x4895-0x48C0, useless on the P07, is skipped (it holds the two switch routines).</summary>
     public bool AtLink { get; init; } = true;
 
     /// <summary>The 82C55 initial values of the P07, and the output bit the P07 does not drive left alone.</summary>
@@ -55,7 +55,7 @@ public sealed class P07Profile
         if (Inputs && !Phase)
             throw new InvalidDataException("inputs requires phase: without it P4.0 stays an output and the starter cannot be read.");
         if (Phase && !AtLink)
-            throw new InvalidDataException("phase requires atLink: otherwise the A/T link overwrites PC7, which carries the phase bit.");
+            throw new InvalidDataException("phase requires atLink: otherwise the block at 0x4895 overwrites PC7, which carries the phase bit.");
         if (Phase && Buffer4700.Concat(PortA).Any(s => BitSource.Parse(s) is { Kind: BitSourceKind.Sfr, Sfr: 0x22, Bit: 7 }))
             throw new InvalidDataException("P1.7 carries the phase bit: it cannot be an input source.");
     }
