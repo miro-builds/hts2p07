@@ -86,7 +86,7 @@ public static class ConversionReport
                     SiteStatus.Upgraded => "  (upgraded from an earlier layout)",
                     _ => "",
                 };
-                sb.AppendLine($"  0x{s.Address:X4}  {System.Convert.ToHexString(s.Before),-12} -> {System.Convert.ToHexString(s.After),-12}  {s.What}{st}");
+                sb.AppendLine($"  0x{s.Address:X4}  {Bytes.ToHex(s.Before),-12} -> {Bytes.ToHex(s.After),-12}  {s.What}{st}");
                 if (s.Address is P07Converter.AtBlockStart or P07Converter.AtPathStart)
                     foreach (var a in s.ExpectedAsm) sb.AppendLine($"              {a}");
             }

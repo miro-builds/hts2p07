@@ -1,22 +1,18 @@
 # Third-party notices
 
-`hts2p07.exe` is a self-contained .NET application: the files below are built into it.
+The files below are built into `hts2p07.exe`. The .NET Framework it runs on is part of Windows and is not included.
 
 | Component | Version | Licence | Source |
 |---|---|---|---|
-| .NET runtime and WPF | 10.0 | MIT | https://github.com/dotnet/runtime, https://github.com/dotnet/wpf |
 | MaterialDesignThemes | 5.1.0 | MIT | https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit |
 | MaterialDesignColors | 3.1.0 | MIT | https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit |
 | Microsoft.Xaml.Behaviors.Wpf | 1.1.39 | MIT | https://github.com/microsoft/XamlBehaviorsWpf |
 | Roboto font (shipped with MaterialDesignThemes) | | Apache 2.0 | https://github.com/googlefonts/roboto |
 
-The .NET runtime carries its own third-party notices:
-https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
-
 ## MIT licence
 
 Copyright (c) James Willock, Mulholland Software and Contributors (MaterialDesignThemes, MaterialDesignColors);
-Copyright (c) Microsoft Corporation (.NET, WPF, Microsoft.Xaml.Behaviors.Wpf).
+Copyright (c) Microsoft Corporation (Microsoft.Xaml.Behaviors.Wpf).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the Software without restriction, including without limitation the

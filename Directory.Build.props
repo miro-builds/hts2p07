@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>hts2p07</Product>
     <Authors>Mirobuilds</Authors>
     <Company>Mirobuilds</Company>
@@ -11,5 +11,7 @@
     <Deterministic>true</Deterministic>
     <!-- The version the user sees is the plain version number, without a source revision suffix. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- No debug file for a release: its full path on the build machine would be written into the exe. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
 </Project>

@@ -7,7 +7,7 @@ This file is for AI agents that work in this repository. The full rules are in
 
 hts2p07 converts a ROM made by HTS 2.22 on baserom v1.15 (P28) so that it runs on the Honda
 P07 / P1G ECU (OKI 66207 main CPU, M66201 second CPU), for use in HTS 2.22. It is a WPF app on
-.NET 10 (`src/Hts2p07`), a converter library (`src/Hts2p07.Core`) and xunit tests
+.NET Framework 4.7.2 (`src/Hts2p07`), a converter library (`src/Hts2p07.Core`) and xunit tests
 (`tests/Hts2p07.Tests`). The patch is described in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Commands

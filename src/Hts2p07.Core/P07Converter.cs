@@ -43,8 +43,15 @@ public sealed record ConversionResult(byte[] Output, BaseInfo Base, IReadOnlyLis
     public bool AlreadyConverted => Sites.All(s => s.Status == SiteStatus.AlreadyApplied);
     public bool Upgraded => Earlier != EarlierLayout.None;
     public int ChangedBytes => Sites.Where(s => s.Status != SiteStatus.AlreadyApplied)
-        .Sum(s => s.Before.Zip(s.After).Count(p => p.First != p.Second));
-    public string Sha256 => System.Convert.ToHexString(SHA256.HashData(Output)).ToLowerInvariant();
+        .Sum(s => s.Before.Where((b, i) => b != s.After[i]).Count());
+    public string Sha256
+    {
+        get
+        {
+            using var sha = SHA256.Create();
+            return Bytes.ToHex(sha.ComputeHash(Output)).ToLowerInvariant();
+        }
+    }
     public bool O2InputIsEgrD12 => O2Input == P07Converter.O2InputEgrD12;
     public string O2InputName => P07Converter.O2InputName(O2Input);
 }
@@ -149,7 +156,7 @@ public static class P07Converter
         if (rom[DigitsAddress] != 1 || rom[DigitsAddress + 1] != 1 || rom[DigitsAddress + 2] != 5)
             throw new ConversionException(
                 $"This ROM is on baserom v{version}. hts2p07 converts ROMs made by HTS 2.22 on baserom v1.15 only.");
-        if (!rom.AsSpan(IdentityAddress, IdentityBytes.Length / 2).SequenceEqual(Hex(IdentityBytes)))
+        if (!Bytes.Slice(rom, IdentityAddress, IdentityBytes.Length / 2).SequenceEqual(Hex(IdentityBytes)))
             throw new ConversionException(
                 $"The program at 0x{IdentityAddress:X4} is not the one of HTS 2.22 baserom v1.15, although the ROM carries its " +
                 "version digits. hts2p07 converts ROMs made by HTS 2.22 on baserom v1.15 only.");
@@ -171,17 +178,17 @@ public static class P07Converter
         var results = new List<SiteResult>();
         foreach (var site in plan)
         {
-            var current = rom.AsSpan(site.Address, site.Original.Length).ToArray();
+            var current = Bytes.Slice(rom, site.Address, site.Original.Length);
             SiteStatus status;
-            if (current.AsSpan().SequenceEqual(site.Replacement)) status = SiteStatus.AlreadyApplied;
-            else if (current.AsSpan().SequenceEqual(site.Original)) status = SiteStatus.Applied;
-            else if (site.Legacy.Any(l => current.AsSpan().SequenceEqual(l))) status = SiteStatus.Upgraded;
+            if (current.SequenceEqual(site.Replacement)) status = SiteStatus.AlreadyApplied;
+            else if (current.SequenceEqual(site.Original)) status = SiteStatus.Applied;
+            else if (site.Legacy.Any(l => current.SequenceEqual(l))) status = SiteStatus.Upgraded;
             else throw new ConversionException(
-                $"At 0x{site.Address:X4} the ROM holds {System.Convert.ToHexString(current)} where HTS 2.22 baserom v1.15 has " +
-                $"{System.Convert.ToHexString(site.Original)} ({site.What}). The program of this ROM was modified, so hts2p07 " +
+                $"At 0x{site.Address:X4} the ROM holds {Bytes.ToHex(current)} where HTS 2.22 baserom v1.15 has " +
+                $"{Bytes.ToHex(site.Original)} ({site.What}). The program of this ROM was modified, so hts2p07 " +
                 "cannot convert it safely. Nothing was written.");
             results.Add(new SiteResult(site.Address, current, site.Replacement, site.Group, site.What, site.Asm, status)
-                { CheckOnly = site.Original.AsSpan().SequenceEqual(site.Replacement) });
+                { CheckOnly = site.Original.SequenceEqual(site.Replacement) });
         }
 
         // v1 routine areas: free them again (the call sites written above no longer use them). Only our own v1 routines
@@ -193,9 +200,9 @@ public static class P07Converter
         var v1Erased = false;
         foreach (var (addr, v1) in new[] { (V1Buffer4700RoutineAddress, v1Routine4700), (V1PortARoutineAddress, v1RoutinePortA) })
         {
-            var area = rom.AsSpan(addr, V1FreeBlockLength);
-            if (area.IndexOfAnyExcept((byte)0xFF) < 0) continue;              // already free
-            var looksV1 = area[..v1.Length].SequenceEqual(v1) && area[v1.Length..].IndexOfAnyExcept((byte)0xFF) < 0;
+            var area = Bytes.Slice(rom, addr, V1FreeBlockLength);
+            if (area.All(b => b == 0xFF)) continue;              // already free
+            var looksV1 = area.Take(v1.Length).SequenceEqual(v1) && area.Skip(v1.Length).All(b => b == 0xFF);
             if (!looksV1)
             {
                 foreignAreas.Add(addr);
@@ -203,7 +210,7 @@ public static class P07Converter
             }
             if (!profile.Inputs)
                 throw new ConversionException("Image converted with layout v1: the upgrade needs the \"inputs\" group. Nothing was written.");
-            results.Add(new SiteResult(addr, area.ToArray(), Ff(V1FreeBlockLength), "v1 upgrade",
+            results.Add(new SiteResult(addr, area, Ff(V1FreeBlockLength), "v1 upgrade",
                 "Old v1 routine erased (area given back to HTS)", [], SiteStatus.Upgraded));
             v1Erased = true;
         }
@@ -421,5 +428,5 @@ public static class P07Converter
 
     private static byte[] Cal(int addr) => [0x32, (byte)(addr & 0xFF), (byte)(addr >> 8)];
     private static byte[] Ff(int length) => Enumerable.Repeat((byte)0xFF, length).ToArray();
-    internal static byte[] Hex(string s) => System.Convert.FromHexString(s);
+    internal static byte[] Hex(string s) => Bytes.FromHex(s);
 }

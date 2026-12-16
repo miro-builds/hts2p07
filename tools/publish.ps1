@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Builds the portable hts2p07.exe (Windows x64, no .NET install needed) and its release zip.
+  Builds the portable hts2p07.exe (Windows x64, nothing to install) and its release zip.
 
 .DESCRIPTION
-  Runs the tests, publishes one self-contained, compressed executable to dist\hts2p07, copies the
+  Runs the tests, builds hts2p07.exe, which holds its libraries, into dist\hts2p07, copies the
   licence and notices next to it, then zips the folder to dist\hts2p07-<version>-win-x64.zip.
 #>
 param(
@@ -25,10 +25,12 @@ if (-not $SkipTests) {
 }
 
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-dotnet publish (Join-Path $root 'src\Hts2p07\Hts2p07.csproj') -c Release -r win-x64 --self-contained true `
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true `
-    -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $out --nologo
-if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
+dotnet build (Join-Path $root 'src\Hts2p07\Hts2p07.csproj') -c Release --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+
+# The exe alone is the program: the libraries next to it in the build folder are also inside it.
+New-Item -ItemType Directory $out | Out-Null
+Copy-Item (Join-Path $root 'src\Hts2p07\bin\Release\net472\hts2p07.exe') $out
 
 Copy-Item (Join-Path $root 'LICENSE') $out
 Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') $out

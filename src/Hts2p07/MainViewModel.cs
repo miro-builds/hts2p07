@@ -281,8 +281,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var info = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
         var plus = info.IndexOf('+');
-        if (plus >= 0) info = info[..plus];
-        return info.EndsWith(".0", StringComparison.Ordinal) && info.Count(c => c == '.') == 2 ? info[..^2] : info;
+        if (plus >= 0) info = info.Substring(0, plus);
+        return info.EndsWith(".0", StringComparison.Ordinal) && info.Count(c => c == '.') == 2 ? info.Substring(0, info.Length - 2) : info;
     }
 
     private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

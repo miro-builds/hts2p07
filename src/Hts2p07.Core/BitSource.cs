@@ -17,15 +17,15 @@ public readonly record struct BitSource(BitSourceKind Kind, int Bit = 0, byte Sf
     public static BitSource Parse(string text)
     {
         var s = text.Trim();
-        var invert = s.StartsWith('!');
-        if (invert) s = s[1..].Trim();
+        var invert = s.StartsWith("!", StringComparison.Ordinal);
+        if (invert) s = s.Substring(1).Trim();
         if (s == "0") return new(invert ? BitSourceKind.Const1 : BitSourceKind.Const0);
         if (s == "1") return new(invert ? BitSourceKind.Const0 : BitSourceKind.Const1);
         if (s.Length == 3 && s.StartsWith("PA", StringComparison.OrdinalIgnoreCase) && s[2] is >= '0' and <= '7')
             return new(BitSourceKind.PortA, s[2] - '0', 0, invert);
         var dot = s.IndexOf('.');
-        if (dot > 0 && SfrByName.TryGetValue(s[..dot], out var sfr)
-            && int.TryParse(s[(dot + 1)..], out var bit) && bit is >= 0 and <= 7)
+        if (dot > 0 && SfrByName.TryGetValue(s.Substring(0, dot), out var sfr)
+            && int.TryParse(s.Substring(dot + 1), out var bit) && bit is >= 0 and <= 7)
             return new(BitSourceKind.Sfr, bit, sfr, invert);
         throw new FormatException($"Unknown bit source: \"{text}\" (expected 0, 1, PA0..PA7, P4.0, P1.2..., prefix ! to invert)");
     }

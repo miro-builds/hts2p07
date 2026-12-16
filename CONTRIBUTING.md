@@ -54,7 +54,8 @@ other boards is out of scope. If you think it should not be, open an issue first
 
 ## Build and test
 
-You need the .NET 10 SDK on Windows.
+You need the .NET 10 SDK on Windows. The code targets .NET Framework 4.7.2, which is part of Windows:
+that keeps the exe small, but library calls that only newer .NET versions have are not available.
 
 ```
 dotnet test hts2p07.sln -c Release

@@ -32,7 +32,8 @@ baserom v1.15 ROM, or whose program was changed by another tool, is refused and 
   their program does not match and the conversion is refused.
 - A **P07 board 02D01560 with the M66201 second CPU** next to the 66207. P07 variants without the
   M66201 run P28-style code: they do not need this conversion.
-- Windows 10 or 11, 64-bit.
+- Windows 11, or Windows 10 version 1803 or later, 64-bit. hts2p07 uses the .NET Framework that is
+  part of Windows (4.7.2 or later).
 
 ## The problem
 
@@ -96,7 +97,7 @@ HTS 2.22 basemap on baserom v1.15, live tuning through a CobraRTP:
 
 ## Building from source
 
-Needs the .NET 10 SDK on Windows.
+Needs the .NET 10 SDK on Windows. The program itself runs on .NET Framework 4.7.2.
 
 ```
 dotnet test hts2p07.sln -c Release

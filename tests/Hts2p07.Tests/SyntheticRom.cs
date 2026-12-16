@@ -9,11 +9,10 @@ internal static class SyntheticRom
 {
     public static byte[] Create(byte o2Input = P07Converter.O2InputEgrD12)
     {
-        var rom = new byte[P07Converter.RomSize];
-        rom.AsSpan().Fill(0xFF);
-        "HONDATUNESUITE"u8.CopyTo(rom.AsSpan(0x7FF2));
+        var rom = Enumerable.Repeat((byte)0xFF, P07Converter.RomSize).ToArray();
+        Ascii("HONDATUNESUITE").CopyTo(rom, 0x7FF2);
         rom[0x7FEF] = 1; rom[0x7FF0] = 1; rom[0x7FF1] = 5;
-        Convert.FromHexString("00CA03B53281A2E0").CopyTo(rom, P07Converter.IdentityAddress);
+        Hex("00CA03B53281A2E0").CopyTo(rom, P07Converter.IdentityAddress);
         rom[0x187A] = 0x14; rom[0x187B] = 0x5F;
         rom[P07Converter.CalO2Input] = o2Input;
 
@@ -36,10 +35,10 @@ internal static class SyntheticRom
     public static byte[] AsLayoutV4(byte[] layoutV3)
     {
         var copy = (byte[])layoutV3.Clone();
-        Convert.FromHexString("CD1572C22A000000CB0D" + new string('F', 26)).CopyTo(copy, 0x0FEA);
-        Convert.FromHexString("CB3F00").CopyTo(copy, 0x2240);
-        Convert.FromHexString("000000").CopyTo(copy, 0x411F);
-        Convert.FromHexString("000000").CopyTo(copy, 0x42BB);
+        Hex("CD1572C22A000000CB0D" + new string('F', 26)).CopyTo(copy, 0x0FEA);
+        Hex("CB3F00").CopyTo(copy, 0x2240);
+        Hex("000000").CopyTo(copy, 0x411F);
+        Hex("000000").CopyTo(copy, 0x42BB);
         return copy;
     }
 
@@ -47,8 +46,8 @@ internal static class SyntheticRom
     public static byte[] AsA6TestBuild(byte[] layoutV3)
     {
         var copy = (byte[])layoutV3.Clone();
-        Convert.FromHexString("CB0A" + new string('F', 20)).CopyTo(copy, 0x0FF5);
-        Convert.FromHexString("CB3F00").CopyTo(copy, 0x2240);
+        Hex("CB0A" + new string('F', 20)).CopyTo(copy, 0x0FF5);
+        Hex("CB3F00").CopyTo(copy, 0x2240);
         return copy;
     }
 }

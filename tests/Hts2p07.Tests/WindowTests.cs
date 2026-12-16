@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using Hts2p07.Desktop;
 using MaterialDesignThemes.Wpf;
 
@@ -12,7 +11,7 @@ public class WindowTests
     [Fact]
     public async Task The_view_model_walks_from_a_rom_to_its_conversion()
     {
-        var dir = Directory.CreateTempSubdirectory("hts2p07-vm-");
+        var dir = TempFolder("hts2p07-vm-");
         try
         {
             var input = Path.Combine(dir.FullName, "tune.bin");
@@ -59,22 +58,16 @@ public class WindowTests
     {
         if (Environment.GetEnvironmentVariable("HTS2P07_RENDER") is not { } folder) return;
         Directory.CreateDirectory(folder);
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        Ui.Run(() =>
         {
-            try { RenderAll(folder); }
-            catch (Exception ex) { failure = ex; }
+            RenderAll(folder);
+            return Task.CompletedTask;
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
     }
 
     private static void RenderAll(string folder)
     {
-        var app = new App();
-        app.InitializeComponent();
+        var app = Application.Current;
         string[] keys = ["MaterialDesign.Brush.Background", "MaterialDesign.Brush.Foreground", "MaterialDesign.Brush.Primary",
             "MaterialDesignOutlinedButton", "MaterialDesignRaisedButton", "MaterialDesignIconButton", "MaterialDesignFlatButton"];
         var missing = keys.Where(k => app.TryFindResource(k) is null).ToList();
@@ -82,7 +75,7 @@ public class WindowTests
 
         // HTS2P07_RENDER_WORK: the folder the pictures show (a new folder, deleted afterwards); a temporary one otherwise.
         var shown = Environment.GetEnvironmentVariable("HTS2P07_RENDER_WORK");
-        var work = shown is null ? Directory.CreateTempSubdirectory("hts2p07-render-") : Directory.CreateDirectory(shown);
+        var work = shown is null ? TempFolder("hts2p07-render-") : Directory.CreateDirectory(shown);
         try
         {
             var tune = Path.Combine(work.FullName, "D16Z6 street.bin");
@@ -91,7 +84,7 @@ public class WindowTests
             File.WriteAllBytes(good, SyntheticRom.Create());
             var bad = Path.Combine(work.FullName, "stock P28.bin");
             var stock = SyntheticRom.Create();
-            "XXXXXXXXXXXXXX"u8.CopyTo(stock.AsSpan(0x7FF2));
+            Ascii("XXXXXXXXXXXXXX").CopyTo(stock, 0x7FF2);
             File.WriteAllBytes(bad, stock);
 
             // The theme the app declares, switched the way Windows would switch it.
@@ -121,19 +114,7 @@ public class WindowTests
 
     private static void Render(MainViewModel vm, string path)
     {
-        var window = new MainWindow(vm)
-        {
-            WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -32000,
-            Top = -32000,
-            ShowActivated = false,
-            ShowInTaskbar = false,
-        };
-        window.Show();
-        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        window.UpdateLayout();
-        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-
+        var window = Ui.Open(vm);
         var root = (FrameworkElement)window.Content;
         var dpi = VisualTreeHelper.GetDpi(window);
         var bitmap = new RenderTargetBitmap(

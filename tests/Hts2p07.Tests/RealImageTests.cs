@@ -9,7 +9,7 @@ namespace Hts2p07.Tests;
 /// convert or be refused cleanly. Set <c>HTS2P07_DASM662</c> to dasm662.exe to also disassemble every output and compare
 /// the instructions at each place with the ones the converter meant to write. Without the variables these tests do nothing.
 /// </summary>
-public partial class RealImageTests
+public class RealImageTests
 {
     private static string? Images => Environment.GetEnvironmentVariable("HTS2P07_IMAGES");
 
@@ -27,7 +27,7 @@ public partial class RealImageTests
             var analysis = FileConversion.Analyze(path);
             if (!File.Exists(expected)) continue;
             Assert.True(analysis.Result is not null, $"{Path.GetFileName(path)}: refused: {analysis.Error}");
-            Assert.True(File.ReadAllBytes(expected).AsSpan().SequenceEqual(analysis.Result!.Output),
+            Assert.True(File.ReadAllBytes(expected).SequenceEqual(analysis.Result!.Output),
                 $"{Path.GetFileName(path)}: the output differs from {Path.GetFileName(expected)}");
             checkedCount++;
         }
@@ -48,8 +48,7 @@ public partial class RealImageTests
         }
     }
 
-    [GeneratedRegex(@"^(?:[A-Za-z_][\w]*:)?\s*(?<ins>[A-Z][^;]*?)\s*;\s*(?<addr>[0-9A-F]{4})\s")]
-    private static partial Regex LineRx();
+    private static readonly Regex LineRx = new(@"^(?:[A-Za-z_][\w]*:)?\s*(?<ins>[A-Z][^;]*?)\s*;\s*(?<addr>[0-9A-F]{4})\s");
 
     /// <summary>
     /// Disassembles the image with dasm662 (Andy Sloane, BSD licence; code walk from the real vectors) and compares, at
@@ -58,7 +57,7 @@ public partial class RealImageTests
     /// </summary>
     private static List<string> Dasm662(string dasm662Path, byte[] image, IEnumerable<SiteResult> sites)
     {
-        var tmp = Directory.CreateTempSubdirectory("hts2p07-dasm-");
+        var tmp = TempFolder("hts2p07-dasm-");
         try
         {
             var bin = Path.Combine(tmp.FullName, "img.bin");
@@ -74,7 +73,7 @@ public partial class RealImageTests
             var byAddr = new Dictionary<int, string>();
             foreach (var line in File.ReadLines(asmPath))
             {
-                var m = LineRx().Match(line);
+                var m = LineRx.Match(line);
                 if (!m.Success) continue;
                 var ins = Regex.Replace(m.Groups["ins"].Value.Trim(), @"\s+", " ");
                 if (ins.StartsWith("DB ") || ins.StartsWith("DW ")) continue;

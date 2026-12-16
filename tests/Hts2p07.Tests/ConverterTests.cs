@@ -27,9 +27,9 @@ public class ConverterTests
         var output = P07Converter.Convert(SyntheticRom.Create()).Output;
         foreach (var (address, hex) in Reference)
         {
-            var expected = Convert.FromHexString(hex);
-            Assert.True(output.AsSpan(address, expected.Length).SequenceEqual(expected),
-                $"0x{address:X4}: {Convert.ToHexString(output, address, expected.Length)} instead of {hex}");
+            var expected = Hex(hex);
+            Assert.True(Slice(output, address, expected.Length).SequenceEqual(expected),
+                $"0x{address:X4}: {BitConverter.ToString(output, address, expected.Length)} instead of {hex}");
         }
     }
 
@@ -122,8 +122,8 @@ public class ConverterTests
         var rPortA = RoutineBuilder.Rotate(profile.PortA.Select(BitSource.Parse).ToList()).Code;
         r4700.CopyTo(v1, P07Converter.V1Buffer4700RoutineAddress);
         rPortA.CopyTo(v1, P07Converter.V1PortARoutineAddress);
-        foreach (var a in new[] { 0x22DB, 0x262E, 0x293A }) Convert.FromHexString("32175000").CopyTo(v1, a);
-        foreach (var a in new[] { 0x2921, 0x4BEA, 0x224D }) Convert.FromHexString("32235F00").CopyTo(v1, a);
+        foreach (var a in new[] { 0x22DB, 0x262E, 0x293A }) Hex("32175000").CopyTo(v1, a);
+        foreach (var a in new[] { 0x2921, 0x4BEA, 0x224D }) Hex("32235F00").CopyTo(v1, a);
         var result = P07Converter.Convert(v1);
         Assert.Equal(EarlierLayout.V1, result.Earlier);
         Assert.Equal(P07Converter.Convert(input).Output, result.Output);
@@ -133,9 +133,9 @@ public class ConverterTests
     public void Foreign_code_in_a_free_area_is_kept_and_reported()
     {
         var input = SyntheticRom.Create();
-        Convert.FromHexString("623412F201").CopyTo(input, 0x5017);
+        Hex("623412F201").CopyTo(input, 0x5017);
         var result = P07Converter.Convert(input);
-        Assert.True(result.Output.AsSpan(0x5017, 5).SequenceEqual(Convert.FromHexString("623412F201")));
+        Assert.True(Slice(result.Output, 0x5017, 5).SequenceEqual(Hex("623412F201")));
         Assert.Contains(result.Notes, n => n.Kind == NoteKind.Warning && n.Text.StartsWith("0x5017-0x5039", StringComparison.Ordinal));
     }
 
@@ -164,7 +164,7 @@ public class ConverterTests
     public void Another_program_with_the_digits_1_15_is_refused()
     {
         var input = SyntheticRom.Create();
-        "ABCDEFGH"u8.CopyTo(input.AsSpan(P07Converter.IdentityAddress));
+        Ascii("ABCDEFGH").CopyTo(input, P07Converter.IdentityAddress);
         var ex = Assert.Throws<ConversionException>(() => P07Converter.Convert(input));
         Assert.Contains("0x0551", ex.Message);
     }
@@ -202,7 +202,7 @@ public class ConverterTests
     [Fact]
     public void The_file_conversion_writes_the_rom_and_its_report()
     {
-        var dir = Directory.CreateTempSubdirectory("hts2p07-test-");
+        var dir = TempFolder("hts2p07-test-");
         try
         {
             var input = Path.Combine(dir.FullName, "tune.bin");
