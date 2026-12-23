@@ -65,7 +65,8 @@ Details: [docs/how-it-works.md](docs/how-it-works.md).
 
 On the P07, pin D14 is the pump line of the stock LAF sensor, driven by the second CPU. It does
 not reach the 66207, so HTS cannot read it. Wire the controller's 0-5 V analog output to **D12** and
-its analog ground to **D21 or D22** (ECU sensor grounds) in HTS 2.22. hts2p07 warns when O2 Input is set to anything else.
+its analog ground to **D21 or D22** (ECU sensor grounds), then set **O2 Input** to **EGR (d12)** in
+HTS 2.22. hts2p07 warns when O2 Input is set to anything else.
 
 ## Setup guide
 
