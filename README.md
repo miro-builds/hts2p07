@@ -70,8 +70,10 @@ HTS 2.22. hts2p07 warns when O2 Input is set to anything else.
 
 ## Setup guide
 
-Board preparation, HTS settings, wiring, first checks and troubleshooting:
-[docs/setup-guide.md](docs/setup-guide.md).
+Board preparation, HTS settings, wiring, first checks and troubleshooting are in the
+[wiki](https://github.com/miro-builds/hts2p07/wiki):
+[setup guide](https://github.com/miro-builds/hts2p07/wiki/Setup-guide),
+[troubleshooting](https://github.com/miro-builds/hts2p07/wiki/Troubleshooting).
 
 ## Status
 

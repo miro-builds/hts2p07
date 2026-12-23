@@ -19,6 +19,8 @@ other boards is out of scope. If you think it should not be, open an issue first
   Say what you expected and what happened.
 - **Do not post a ROM that is not yours.** A tune belongs to whoever made it. The report file is
   usually enough. If a ROM is needed, the maintainer will ask for it privately.
+- **The setup guide** is in the [wiki](https://github.com/miro-builds/hts2p07/wiki), which does not
+  take pull requests: open an issue to correct or complete it.
 - **Anything beyond a small fix** (a typo, a broken link): open an issue before you write code, so
   that nobody works on a change that cannot be merged.
 
